@@ -1,11 +1,11 @@
-# Sewing Shop Management System — Setup & Run Guide
+# Sewing Shop Management System , Setup & Run Guide
 
 ## 1. Prerequisites
 
-- **Python 3.10 – 3.14** (3.14 is supported via a compatibility shim — see
+* **Python 3.10 , 3.14** (3.14 is supported via a compatibility shim , see
   end of this file).
-- `pip`
-- (optional) **PostgreSQL 13+** for non-SQLite use.
+* `pip`
+* (optional) **PostgreSQL 13+** for non-SQLite use.
 
 ## 2. Clone and create a virtual environment
 
@@ -100,10 +100,10 @@ Open one of:
 
 The repository is ready for Railway / Heroku-style deployment:
 
-- `Procfile` — `web: gunicorn sewingshop.wsgi --log-file -`
-- `railway.toml` — runs `migrate`, `seed_data`, `gunicorn`
-- `whitenoise` — serves static files
-- `dj-database-url` — auto-picks `DATABASE_URL` for the database
+* `Procfile` , `web: gunicorn sewingshop.wsgi --log-file -`
+* `railway.toml` , runs `migrate`, `seed_data`, `gunicorn`
+* `whitenoise` , serves static files
+* `dj-database-url` , auto-picks `DATABASE_URL` for the database
 
 Set:
 
@@ -119,14 +119,14 @@ then `python manage.py collectstatic --noinput`.
 ## 10. Notes on Python 3.14
 
 Django 4.2 LTS does not officially support Python 3.14 because
-`django.template.context.BaseContext.__copy__` uses `copy(super())` — a
+`django.template.context.BaseContext.__copy__` uses `copy(super())` , a
 construct that the new `super` proxy in Python 3.14 no longer copies. The
 project ships a small compatibility shim in `shop/apps.py` (in
 `ShopConfig.ready`) that monkey-patches the method only when running on
 Python ≥ 3.14, so the app runs on every Python version from 3.10 through
 3.14.
 
-If you prefer a stock environment, run on Python 3.10–3.13.
+If you prefer a stock environment, run on Python 3.10,3.13.
 
 ## 11. Common operations
 

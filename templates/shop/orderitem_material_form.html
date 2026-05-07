@@ -1,5 +1,5 @@
 {% extends "shop/base.html" %}
-{% block title %}Add Material — {{ item.garment_type }}{% endblock %}
+{% block title %}Add Material, {{ item.garment_type }}{% endblock %}
 {% block page_title %}Add Material to {{ item.garment_type }}{% endblock %}
 
 {% block content %}
@@ -22,7 +22,7 @@
               {{ form.material }}
               <div class="form-text">
                 Don't see what you need?
-                <a href="{% url 'material_create' %}">Add a new material to the catalog →</a>
+                <a href="{% url 'material_create' %}">Add a new material to the catalog.</a>
               </div>
             </div>
             <div class="col-4">

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}StitchPro Staff{% endblock %}</title>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -90,7 +91,6 @@
     .nav-section {
       font-size: 0.68rem;
       font-weight: 600;
-      text-transform: uppercase;
       letter-spacing: 0.1em;
       color: var(--muted);
       padding: 0.5rem 0.5rem 0.25rem;
@@ -157,7 +157,7 @@
       padding: 1.25rem;
     }
     .stat-num { font-size: 1.8rem; font-weight: 700; line-height: 1; margin-bottom: 0.25rem; }
-    .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .stat-label { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.06em; }
     .stat-blue .stat-num { color: var(--accent); }
     .stat-green .stat-num { color: var(--green); }
     .stat-yellow .stat-num { color: var(--yellow); }
@@ -171,8 +171,7 @@
       font-size: 0.72rem;
       font-weight: 600;
       letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
+      }
     .badge-open { background: rgba(245,158,11,0.15); color: #fbbf24; }
     .badge-assigned { background: rgba(79,142,247,0.15); color: #7db3ff; }
     .badge-in_progress { background: rgba(124,92,252,0.15); color: #a78bfa; }
@@ -204,14 +203,14 @@
 
     /* TABLE */
     table { width: 100%; border-collapse: collapse; }
-    th { text-align: left; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); padding: 0.6rem 1rem; border-bottom: 1px solid var(--border); }
+    th { text-align: left; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); padding: 0.6rem 1rem; border-bottom: 1px solid var(--border); }
     td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--border); font-size: 0.875rem; }
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: rgba(255,255,255,0.02); }
 
     /* FORM */
     .form-group { margin-bottom: 1rem; }
-    label { display: block; font-size: 0.75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.35rem; }
+    label { display: block; font-size: 0.75rem; font-weight: 600; color: var(--muted); letter-spacing: 0.06em; margin-bottom: 0.35rem; }
     input, select, textarea {
       width: 100%; padding: 0.6rem 0.85rem;
       background: var(--surface2); border: 1px solid var(--border);
@@ -267,18 +266,18 @@
   <nav class="sidebar">
     <div class="nav-section">Overview</div>
     <a href="{% url 'emp_dashboard' %}" class="{% if request.resolver_match.url_name == 'emp_dashboard' %}active{% endif %}">
-      <span class="icon">📊</span> Dashboard
+      <span class="icon"><i class="bi bi-grid-1x2"></i></span> Dashboard
     </a>
 
     <div class="nav-section">My Work</div>
     <a href="{% url 'emp_my_tickets' %}" class="{% if 'my_tickets' in request.resolver_match.url_name %}active{% endif %}">
-      <span class="icon">🎫</span> My Tickets
+      <span class="icon"><i class="bi bi-ticket-detailed"></i></span> My tickets
     </a>
     <a href="{% url 'emp_all_tickets' %}" class="{% if 'all_tickets' in request.resolver_match.url_name %}active{% endif %}">
-      <span class="icon">📋</span> All Tickets
+      <span class="icon"><i class="bi bi-list-check"></i></span> All tickets
     </a>
     <a href="{% url 'emp_orders' %}" class="{% if 'emp_orders' in request.resolver_match.url_name %}active{% endif %}">
-      <span class="icon">📦</span> Orders
+      <span class="icon"><i class="bi bi-box-seam"></i></span> Orders
     </a>
 
     <div class="nav-section">Account</div>

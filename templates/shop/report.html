@@ -21,7 +21,7 @@
   <div class="col-lg-7">
     <div class="card">
       <div class="card-header" style="color:#dc2626">
-        <span style="font-weight:600">⚠ Overdue Orders ({{ overdue_orders.count }})</span>
+        <span style="font-weight:600"><i class="bi bi-exclamation-triangle"></i> Overdue orders ({{ overdue_orders.count }})</span>
       </div>
       <div class="card-body p-0">
         <table class="table table-hover mb-0">
@@ -57,10 +57,10 @@
           <tbody>
           {% for inc in unresolved_incidents %}
             <tr>
-              <td style="padding-left:16px;font-size:13px">{{ inc.order_item.garment_type }} — {{ inc.order_item.order.customer.full_name }}</td>
+              <td style="padding-left:16px;font-size:13px">{{ inc.order_item.garment_type }}, {{ inc.order_item.order.customer.full_name }}</td>
               <td><span style="color:#dc2626">{{ inc.get_incident_type_display }}</span></td>
               <td>{{ inc.get_severity_display }}</td>
-              <td style="font-size:12px">{{ inc.reported_by.full_name|default:"—" }}</td>
+              <td style="font-size:12px">{{ inc.reported_by.full_name|default:"not set" }}</td>
             </tr>
           {% empty %}
             <tr><td colspan="4" class="text-center py-3 text-muted">No unresolved incidents 🎉</td></tr>

@@ -236,8 +236,10 @@ class CustomerOrderAdmin(ModelAdmin):
     @display(description='Overdue')
     def overdue_flag(self, obj):
         if obj.is_overdue:
-            return format_html('<span style="color:#dc2626;font-weight:bold">⚠ Overdue</span>')
-        return '—'
+            return format_html(
+                '<span style="color:#dc2626;font-weight:bold">Overdue</span>'
+            )
+        return 'On time'
 
     def save_model(self, request, obj, form, change):
         if not obj.created_by:
@@ -332,13 +334,15 @@ class WorkTicketAdmin(ModelAdmin):
     @display(description='Assigned To')
     def current_assignee_name(self, obj):
         assignee = obj.current_assignee
-        return assignee.full_name if assignee else '—'
+        return assignee.full_name if assignee else 'Unassigned'
 
     @display(description='Overdue')
     def overdue_flag(self, obj):
         if obj.is_overdue:
-            return format_html('<span style="color:#dc2626;font-weight:bold">⚠</span>')
-        return '—'
+            return format_html(
+                '<span style="color:#dc2626;font-weight:bold">Overdue</span>'
+            )
+        return 'On time'
 
 
 @admin.register(TaskAssignment)
@@ -454,4 +458,4 @@ class OrderItemMaterialAdmin(ModelAdmin):
 
     @display(description='Color')
     def effective_color_display(self, obj):
-        return obj.effective_color or '—'
+        return obj.effective_color or 'not set'

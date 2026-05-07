@@ -239,7 +239,7 @@ class Command(BaseCommand):
             TaskAssignment.objects.create(ticket=t2, employee=emp_objs[1], assignment_status='current')
             for sn in ['Order Received', 'Design Confirmed', 'Cutting', 'Sewing']:
                 TicketStatusHistory.objects.create(ticket=t2, stage=stages[sn], changed_by=emp_objs[1])
-            self.stdout.write(self.style.SUCCESS('  [ok] Order 2: In-production suit'))
+            self.stdout.write(self.style.SUCCESS('  [ok] Order 2: in production suit'))
 
         if not CustomerOrder.objects.filter(customer=cust_objs[2]).exists():
             o3 = CustomerOrder.objects.create(
@@ -252,7 +252,7 @@ class Command(BaseCommand):
                 final_amount=Decimal('320.00'),
                 payment_option='partial_payments',
                 payment_status='partially_paid',
-                notes='Evening gown, URGENT - event on Saturday.',
+                notes='Evening gown that is urgent because the event is on Saturday.',
                 created_by=admin
             )
             item3 = OrderItem.objects.create(
@@ -275,7 +275,7 @@ class Command(BaseCommand):
             )
             TaskAssignment.objects.create(ticket=t3, employee=emp_objs[3], assignment_status='current')
             Payment.objects.create(order=o3, amount=Decimal('100.00'), payment_method='cash', payment_stage='partial')
-            self.stdout.write(self.style.SUCCESS('  [ok] Order 3: OVERDUE urgent gown'))
+            self.stdout.write(self.style.SUCCESS('  [ok] Order 3: overdue urgent gown'))
 
         if not CustomerOrder.objects.filter(customer=cust_objs[3]).exists():
             o4 = CustomerOrder.objects.create(

@@ -37,7 +37,7 @@
           {{ ticket.get_priority_display }}
         </td>
         <td style="{% if ticket.is_overdue %}color:var(--red);{% endif %}">
-          {% if ticket.deadline %}{{ ticket.deadline|date:"M d, Y" }}{% else %}—{% endif %}
+          {% if ticket.deadline %}{{ ticket.deadline|date:"M d, Y" }}{% else %}not set{% endif %}
         </td>
         <td><a href="{% url 'emp_ticket_detail' ticket.pk %}" class="btn btn-primary btn-sm">Open</a></td>
       </tr>
@@ -46,7 +46,7 @@
   </table>
   {% else %}
   <div style="text-align:center;padding:3rem;color:var(--muted);">
-    <div style="font-size:2rem;margin-bottom:0.75rem;">✅</div>
+    <div style="font-size:2rem;margin-bottom:0.75rem;"><i class="bi bi-check-circle"></i></div>
     <p>No tickets assigned to you right now.</p>
   </div>
   {% endif %}

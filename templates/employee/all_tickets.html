@@ -3,7 +3,7 @@
 {% block content %}
 <div class="page-header">
   <h1>All Tickets</h1>
-  <p>Shop-wide production tickets — all staff</p>
+  <p>Shop wide production tickets across all staff.</p>
 </div>
 
 <!-- FILTERS -->
@@ -61,7 +61,7 @@
             {% if ca %}{{ ca.employee.full_name }}{% else %}<span style="color:var(--muted);">Unassigned</span>{% endif %}
           {% endwith %}{% endwith %}
         </td>
-        <td>{{ ticket.current_stage.stage_name|default:"—" }}</td>
+        <td>{{ ticket.current_stage.stage_name|default:"not set" }}</td>
         <td><span class="badge badge-{{ ticket.status }}">{{ ticket.get_status_display }}</span></td>
         <td><span class="priority-dot priority-{{ ticket.priority }}"></span>{{ ticket.get_priority_display }}</td>
         <td><a href="{% url 'emp_ticket_detail' ticket.pk %}" class="btn btn-outline btn-sm">View</a></td>

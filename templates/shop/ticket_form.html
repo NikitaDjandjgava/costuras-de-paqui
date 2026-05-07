@@ -7,7 +7,7 @@
   <div class="col-lg-7">
     {% if order_item %}
     <div class="mb-3" style="background:#ede9fe;border-radius:10px;padding:12px 16px;font-size:13px">
-      Creating ticket for <strong>{{ order_item.garment_type }}</strong> — Order #{{ order_item.order.pk }} ({{ order_item.order.customer.full_name }})
+      Creating ticket for <strong>{{ order_item.garment_type }}</strong>, Order #{{ order_item.order.pk }} ({{ order_item.order.customer.full_name }})
     </div>
     {% endif %}
     <div class="card">

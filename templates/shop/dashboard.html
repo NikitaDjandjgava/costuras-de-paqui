@@ -50,10 +50,10 @@
   <div class="col-md-3">
     <div class="card border-danger" style="border-color:#dc2626 !important">
       <div class="card-body py-3 d-flex align-items-center gap-3">
-        <span style="font-size:24px">⚠️</span>
+        <span style="font-size:24px"><i class="bi bi-exclamation-triangle"></i></span>
         <div>
           <div style="font-weight:700;color:#dc2626">{{ overdue_orders }} Overdue Order{{ overdue_orders|pluralize }}</div>
-          <a href="{% url 'order_list' %}?status=in_production" style="font-size:12px">View →</a>
+          <a href="{% url 'order_list' %}?status=in_production" style="font-size:12px">View</a>
         </div>
       </div>
     </div>
@@ -66,7 +66,7 @@
         <span style="font-size:24px">🚫</span>
         <div>
           <div style="font-weight:700;color:#dc2626">{{ blocked_tickets }} Blocked Ticket{{ blocked_tickets|pluralize }}</div>
-          <a href="{% url 'ticket_list' %}?status=blocked" style="font-size:12px">View →</a>
+          <a href="{% url 'ticket_list' %}?status=blocked" style="font-size:12px">View</a>
         </div>
       </div>
     </div>
@@ -92,7 +92,7 @@
         <span style="font-size:24px">📅</span>
         <div>
           <div style="font-weight:700;color:#0284c7">{{ due_soon }} Due in 3 Days</div>
-          <a href="{% url 'order_list' %}" style="font-size:12px">View →</a>
+          <a href="{% url 'order_list' %}" style="font-size:12px">View</a>
         </div>
       </div>
     </div>
@@ -129,9 +129,9 @@
               <td>
                 {% if order.due_date %}
                   <span {% if order.is_overdue %}style="color:#dc2626;font-weight:600"{% endif %}>
-                    {{ order.due_date|date:"M j" }}{% if order.is_overdue %} ⚠{% endif %}
+                    {{ order.due_date|date:"M j" }}{% if order.is_overdue %} <i class="bi bi-exclamation-triangle"></i>{% endif %}
                   </span>
-                {% else %}—{% endif %}
+                {% else %}not set{% endif %}
               </td>
               <td><span class="badge-status badge-{{ order.status }}">{{ order.get_status_display }}</span></td>
               <td><span class="badge-status badge-{{ order.priority }}">{{ order.get_priority_display }}</span></td>
@@ -158,7 +158,7 @@
             {% if stage.ticket_count > 0 %}
               <span class="badge" style="background:#7c3aed;color:#fff">{{ stage.ticket_count }}</span>
             {% else %}
-              <span style="color:#9ca3af;font-size:12px">—</span>
+              <span style="color:#9ca3af;font-size:12px">,</span>
             {% endif %}
           </div>
         </div>
@@ -196,7 +196,7 @@
       <a href="{% url 'customer_create' %}" class="btn btn-sm" style="background:white;color:#7c3aed;border:1px solid #c4b5fd">+ New Customer</a>
       <a href="{% url 'order_create' %}" class="btn btn-sm" style="background:white;color:#7c3aed;border:1px solid #c4b5fd">+ New Order</a>
       <a href="{% url 'ticket_create' %}" class="btn btn-sm" style="background:white;color:#7c3aed;border:1px solid #c4b5fd">+ New Ticket</a>
-      <a href="{% url 'reports' %}" class="btn btn-sm" style="background:white;color:#7c3aed;border:1px solid #c4b5fd">📊 Reports</a>
+      <a href="{% url 'reports' %}" class="btn btn-sm" style="background:white;color:#7c3aed;border:1px solid #c4b5fd"><i class="bi bi-bar-chart"></i> Reports</a>
     </div>
   </div>
 </div>

@@ -15,7 +15,7 @@
         <div class="mb-2">
           <span class="badge-status badge-{{ order.status }}" style="font-size:13px">{{ order.get_status_display }}</span>
           <span class="badge-status badge-{{ order.priority }} ms-1">{{ order.get_priority_display }}</span>
-          {% if order.is_overdue %}<span class="badge" style="background:#fee2e2;color:#dc2626" class="ms-1">⚠ Overdue</span>{% endif %}
+          {% if order.is_overdue %}<span class="badge" style="background:#fee2e2;color:#dc2626" class="ms-1">Overdue</span>{% endif %}
         </div>
         <div class="mb-2"><strong>Customer:</strong>
           <a href="{% url 'customer_detail' order.customer.pk %}" style="color:#7c3aed">{{ order.customer.full_name }}</a>
@@ -24,7 +24,7 @@
         <div class="mb-2"><strong>Due Date:</strong>
           {% if order.due_date %}
             <span {% if order.is_overdue %}style="color:#dc2626;font-weight:600"{% endif %}>{{ order.due_date|date:"M j, Y" }}</span>
-          {% else %}—{% endif %}
+          {% else %}not set{% endif %}
         </div>
         <div class="mb-2"><strong>Payment Option:</strong> {{ order.get_payment_option_display }}</div>
         {% if order.notes %}<div class="mt-2 p-2" style="background:#f8f7ff;border-radius:8px;font-size:13px">{{ order.notes }}</div>{% endif %}
@@ -81,14 +81,14 @@
           {% if not delivery.is_delivered %}
             <form method="post" action="{% url 'delivery_confirm' order.pk %}" class="mt-2">
               {% csrf_token %}
-              <button class="btn btn-success w-100"><i class="bi bi-check2"></i> Confirm Delivery</button>
+              <button class="btn btn-success w-100"><i class="bi bi-check2"></i> Confirm delivery</button>
             </form>
           {% else %}
-            <div class="text-center mt-2"><span style="color:#059669;font-weight:700">✓ Delivered</span></div>
+            <div class="text-center mt-2"><span style="color:#059669;font-weight:700"><i class="bi bi-check2"></i> Delivered</span></div>
           {% endif %}
         {% else %}
           <button class="btn btn-outline-primary w-100" data-bs-toggle="modal" data-bs-target="#deliveryModal">
-            <i class="bi bi-truck"></i> Schedule Delivery
+            <i class="bi bi-truck"></i> Schedule delivery
           </button>
         {% endif %}
       </div>
@@ -118,7 +118,7 @@
                 · ${{ item.line_total }}
               </div>
               {% if item.special_instructions %}
-                <div style="font-size:12px;color:#7c3aed;margin-top:4px">📋 {{ item.special_instructions }}</div>
+                <div style="font-size:12px;color:#7c3aed;margin-top:4px"><i class="bi bi-clipboard-check"></i> {{ item.special_instructions }}</div>
               {% endif %}
             </div>
             <div class="d-flex gap-1 flex-shrink-0">
@@ -143,7 +143,7 @@
           <!-- Materials -->
           {% if item.materials_used.all %}
           <div class="mt-2">
-            <div style="font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px">
+              <div style="font-size:11px;color:#6b7280;letter-spacing:0.05em;margin-bottom:4px">
               Materials
             </div>
             <div class="d-flex flex-wrap gap-2">
@@ -154,7 +154,7 @@
                   <form method="post" action="{% url 'orderitem_material_remove' u.pk %}" style="display:inline;margin-left:4px">
                     {% csrf_token %}
                     <button type="submit" style="background:none;border:none;color:#dc2626;padding:0;font-size:11px"
-                            onclick="return confirm('Remove this material from the garment?')">×</button>
+                            onclick="return confirm('Remove this material from the garment?')"><i class="bi bi-x"></i></button>
                   </form>
                 </span>
               {% endfor %}
@@ -176,7 +176,7 @@
           {% endif %}
         </div>
         {% empty %}
-          <div class="text-center py-5 text-muted">No garments added yet. <a href="{% url 'orderitem_create' order.pk %}">Add one →</a></div>
+          <div class="text-center py-5 text-muted">No garments added yet. <a href="{% url 'orderitem_create' order.pk %}">Add one</a>.</div>
         {% endfor %}
       </div>
     </div>
@@ -197,7 +197,7 @@
               <td style="font-size:13px">{{ p.get_payment_stage_display }}</td>
               <td style="font-size:13px">{{ p.get_payment_method_display }}</td>
               <td style="font-weight:600">${{ p.amount }}</td>
-              <td style="font-size:12px;color:#6b7280">{{ p.reference_code|default:"—" }}</td>
+              <td style="font-size:12px;color:#6b7280">{{ p.reference_code|default:"not set" }}</td>
             </tr>
           {% endfor %}
           </tbody>

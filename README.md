@@ -1,15 +1,15 @@
-# StitchPro — Sewing Shop Management System
-*Django + Django Unfold + PostgreSQL / SQLite*
+# StitchPro Sewing Shop Management System
+*Django, Django Unfold, PostgreSQL or SQLite.*
 
-A complete management system for a bespoke sewing shop ("Costuras de Paqui",
-branded **StitchPro** in the UI). It covers customer registration, order
-intake, garment-level measurements, production tickets, ordered production
-stages, employee assignment, damage / rework handling, payments, and
-delivery — including a customer-facing self-service portal and an
-employee-only operations portal.
+A complete management system for a bespoke sewing shop. The shop is called
+"Costuras de Paqui" in Spanish and the user interface uses the brand name
+**StitchPro**. The system covers customer registration, order intake,
+garment level measurements, production tickets, ordered production stages,
+employee assignment, damage and rework handling, payments and delivery. It
+also exposes a customer facing self service portal and a separate employee
+operations portal.
 
----
-
+***
 ## Documentation
 
 The full submission documents live in [`docs/`](./docs/):
@@ -17,54 +17,48 @@ The full submission documents live in [`docs/`](./docs/):
 1. [Problem Description](./docs/01_problem_description.md)
 2. [Requirements Description](./docs/02_requirements_description.md)
 3. [Normalized Database Design](./docs/03_database_design.md)
-4. [Entity-Relationship Diagram (ERD)](./docs/04_erd.md)
+4. [Entity Relationship Diagram](./docs/04_erd.md)
 5. [Workflow Documentation](./docs/05_workflows.md)
-6. [Change Log of this iteration](./docs/06_changelog.md)
+6. [Change Log](./docs/06_changelog.md)
 
----
+***
+## Quick start with SQLite
 
-## Quick start (SQLite, no database setup needed)
+The default configuration uses SQLite, so no extra database setup is needed.
 
 ```bash
-# 1. clone, then enter the project
 cd costuras-de-paqui
 
-# 2. virtual env
 python -m venv venv
-# Windows
+# On Windows
 venv\Scripts\activate
-# macOS / Linux
+# On macOS or Linux
 source venv/bin/activate
 
-# 3. dependencies
 pip install -r requirements.txt
 
-# 4. environment (SQLite is the default)
 cp .env.example .env
 
-# 5. migrations + demo data
 python manage.py migrate
 python manage.py seed_data
 
-# 6. run
 python manage.py runserver
 ```
 
-Then open one of:
+Then open one of the following entry points:
 
-| Audience          | URL                                | Login                                           |
-| ----------------- | ---------------------------------- | ----------------------------------------------- |
-| Customer (public) | http://127.0.0.1:8000/portal/      | `isabella@email.com` / `customer123`            |
-| Employee portal   | http://127.0.0.1:8000/staff/login/ | `carlos.ruiz@stitchpro.com` / `staff123` (any of the seeded employees works) |
-| Staff dashboard   | http://127.0.0.1:8000/dashboard/   | `admin` / `admin123`                            |
-| Django Unfold admin | http://127.0.0.1:8000/admin/     | `admin` / `admin123`                            |
+| Audience            | URL                                | Login                                                |
+| ------------------- | ---------------------------------- | ---------------------------------------------------- |
+| Customer portal     | http://127.0.0.1:8000/portal/      | `isabella@email.com` and `customer123`               |
+| Employee portal     | http://127.0.0.1:8000/staff/login/ | `carlos.ruiz@stitchpro.com` and `staff123`           |
+| Staff dashboard     | http://127.0.0.1:8000/dashboard/   | `admin` and `admin123`                               |
+| Django Unfold admin | http://127.0.0.1:8000/admin/       | `admin` and `admin123`                               |
 
-> The seeded staff users are: `maria.lopez`, `carlos.ruiz`, `ana.torres`,
-> `luis.morales`, `sofia.reyes`, `diego.vega` (all `@stitchpro.com`,
-> password `staff123`).
+> The seeded staff users are `maria.lopez`, `carlos.ruiz`, `ana.torres`,
+> `luis.morales`, `sofia.reyes` and `diego.vega`. Each one uses the
+> `@stitchpro.com` domain and the password `staff123`.
 
----
-
+***
 ## Using PostgreSQL instead of SQLite
 
 ```bash
@@ -84,133 +78,128 @@ python manage.py seed_data
 python manage.py runserver
 ```
 
-The application also accepts a single `DATABASE_URL` (used by Railway/Heroku
-deployments via `dj-database-url`).
+The application also accepts a single `DATABASE_URL` value, which is the
+form used by Railway and Heroku deployments through `dj-database-url`.
 
----
-
+***
 ## Project layout
 
 ```
 costuras-de-paqui/
-├── manage.py
-├── requirements.txt
-├── Procfile                  # Heroku/Railway entry point
-├── railway.toml              # Railway deployment config
-├── .env.example
-├── docs/                     # Submission documents
-│   ├── 01_problem_description.md
-│   ├── 02_requirements_description.md
-│   ├── 03_database_design.md
-│   ├── 04_erd.md
-│   ├── 05_workflows.md
-│   └── 06_changelog.md
-├── sewingshop/               # Django project
-│   ├── settings.py           # Django + Unfold + DB config
-│   ├── urls.py
-│   └── wsgi.py
-├── shop/                     # Main app
-│   ├── models.py             # 13 entities (see ERD)
-│   ├── admin.py              # Unfold-powered ModelAdmin classes
-│   ├── views.py              # Staff, employee and customer-portal views
-│   ├── forms.py              # ModelForms for every workflow
-│   ├── urls.py
-│   ├── apps.py               # Includes a Python 3.14 compat shim for Django 4.2
-│   ├── migrations/
-│   └── management/commands/
-│       └── seed_data.py      # Demo data
-└── templates/
-    ├── shop/                 # Staff dashboards & forms (Bootstrap 5)
-    ├── employee/             # Employee-only portal (dark theme)
-    ├── portal/               # Public customer portal (warm cream theme)
-    └── registration/login.html
+* manage.py
+* requirements.txt
+* Procfile
+* railway.toml
+* .env.example
+* docs/
+* sewingshop/
+* shop/
+* templates/
 ```
 
----
+The `sewingshop` package contains the Django settings, the URL
+configuration and the WSGI entry point. The `shop` package contains the
+domain models, the admin classes, the views, the forms and the management
+commands. The `templates` directory contains the staff back office, the
+employee portal and the public customer portal.
 
+***
 ## Models implemented
 
-15 entities. See [`docs/03_database_design.md`](./docs/03_database_design.md)
-and [`docs/04_erd.md`](./docs/04_erd.md) for full details.
+The system has fifteen entities. See
+[`docs/03_database_design.md`](./docs/03_database_design.md) and
+[`docs/04_erd.md`](./docs/04_erd.md) for full details.
 
-| #  | Model                | Purpose                                                 |
-| -- | -------------------- | ------------------------------------------------------- |
-| 1  | Customer             | Customer master data, optionally linked to `auth.User`  |
-| 2  | Employee             | Staff member (manager, tailor, cutter, finisher, QC, …) |
-| 3  | EmployeeAvailability | Per-day availability/leave/sickness                     |
-| 4  | ProductionStage      | Ordered list of stages (cutting, sewing, …)              |
-| 5  | CustomerOrder        | Order placed by a customer                              |
-| 6  | OrderItem            | A single garment inside an order                        |
-| 7  | Measurement          | Garment measurements (bust, waist, …)                    |
-| 8  | WorkTicket           | Production ticket per garment                           |
-| 9  | TaskAssignment       | Assignment of an employee to a ticket                   |
-| 10 | TicketStatusHistory  | Append-only stage-change audit log                      |
-| 11 | DamageIncident       | Defect/incident reported on a ticket                    |
-| 12 | Payment              | A single payment against an order                       |
-| 13 | Delivery             | Delivery record (1:1 with order)                        |
-| 14 | Material             | Reference catalog (fabric, thread, button, lining, …)    |
-| 15 | OrderItemMaterial    | Bridge: which material(s) — and how much — per garment   |
+| #  | Model                | Purpose                                                       |
+| -- | -------------------- | ------------------------------------------------------------- |
+| 1  | Customer             | Customer master data, optionally linked to `auth.User`.       |
+| 2  | Employee             | Staff member such as manager, tailor, cutter or finisher.     |
+| 3  | EmployeeAvailability | Per day availability, leave or sickness.                      |
+| 4  | ProductionStage      | Ordered list of stages such as cutting and sewing.            |
+| 5  | CustomerOrder        | Order placed by a customer.                                   |
+| 6  | OrderItem            | A single garment inside an order.                             |
+| 7  | Measurement          | Garment measurements such as bust and waist.                  |
+| 8  | WorkTicket           | Production ticket per garment.                                |
+| 9  | TaskAssignment       | Assignment of an employee to a ticket.                        |
+| 10 | TicketStatusHistory  | Append only stage change audit log.                           |
+| 11 | DamageIncident       | Defect or incident reported on a ticket.                      |
+| 12 | Payment              | A single payment against an order.                            |
+| 13 | Delivery             | Delivery record with a one to one relation to the order.      |
+| 14 | Material             | Reference catalog of fabric, thread, buttons and trim.        |
+| 15 | OrderItemMaterial    | Bridge that records which materials and how much per garment. |
 
----
-
+***
 ## Workflows
 
-Seven workflows are documented step-by-step in
+Seven workflows are documented step by step in
 [`docs/05_workflows.md`](./docs/05_workflows.md):
 
-1. **Customer Order Creation** — register customer → create order → add
-   garments → record measurements.
-2. **Ticket Creation and Production Follow-up** — create work ticket →
-   assign employee → walk it through stages → mark completed.
-3. **Order Completion and Delivery** — schedule delivery → confirm delivery
-   → close the order. Blocked when any unresolved damage exists.
-4. **Quality Control / Damage Resolution** — report incident → ticket auto
-   blocks → manager resolves → ticket resumes.
-5. **Payments** — record advances/deposits/partials/final → payment status
-   syncs.
-6. **Customer Self-Service Booking** — customer registers, places a booking,
-   follows their order's production timeline.
-7. **Material Tracking** — maintain a catalog of fabrics/threads/buttons,
-   record materials and quantities used per garment.
+1. **Customer order creation.** A receptionist registers the customer,
+   creates an order, adds garment items and records measurements.
+2. **Ticket creation and production follow up.** A staff member creates a
+   work ticket, assigns an employee, walks the ticket through the
+   production stages and marks it as completed.
+3. **Order completion and delivery.** A staff member schedules the
+   delivery, confirms the delivery and closes the order. The action is
+   blocked while any damage incident on the order is still open.
+4. **Quality control and damage resolution.** A staff member reports an
+   incident, the affected ticket becomes blocked, a manager resolves the
+   incident and the ticket resumes.
+5. **Payments.** A staff member records advances, deposits, partial
+   payments or final payments, and the payment status of the order is
+   recomputed automatically.
+6. **Customer self service booking.** A customer registers, places a
+   booking and follows the production timeline of their order.
+7. **Material tracking.** A staff member maintains a catalog of fabrics,
+   threads and other materials, and records the materials and quantities
+   used in each garment.
 
----
+***
+## Admin interface
 
-## Admin (Django Unfold)
+The admin interface uses Django Unfold. The sidebar is grouped by
+**Operations**, **Production**, **Finance and Delivery**, **Human
+Resources**, **Materials** and **System**. Status, priority and payment
+status badges are color coded on every list view. Inline editing is
+configured for `OrderItem`, `Payment`, `WorkTicket`, `TaskAssignment`,
+`TicketStatusHistory`, `DamageIncident`, `Measurement`,
+`EmployeeAvailability` and `OrderItemMaterial`.
 
-- Custom sidebar grouped by *Operations / Production / Finance & Delivery /
-  Human Resources / System*.
-- Color-coded status, priority, payment-status badges on every list view.
-- Inline editing for `OrderItem`, `Payment`, `WorkTicket`,
-  `TaskAssignment`, `TicketStatusHistory`, `DamageIncident`, `Measurement`,
-  `EmployeeAvailability`.
-- Search and date-hierarchy on every model.
-- Custom purple StitchPro brand palette.
-
----
-
+***
 ## Notes on Python 3.14
 
-The current Django 4.2 LTS does not officially support Python 3.14, because
-`django.template.context.BaseContext.__copy__` calls `copy(super())` which
-no longer works on Python 3.14. The project ships a small compatibility
-shim in `shop/apps.py` (`ShopConfig.ready`) that monkey-patches the
-method only when running on Python ≥ 3.14, so the app runs on Python 3.10,
-3.11, 3.12, 3.13 and 3.14.
+Django 4.2 LTS does not officially support Python 3.14 because the method
+`django.template.context.BaseContext.__copy__` calls `copy(super())`,
+which no longer works on Python 3.14. The project ships a small
+compatibility shim in `shop/apps.py` inside `ShopConfig.ready` that
+monkey patches the method only when the interpreter version is at least
+3.14. The application therefore runs on Python 3.10, 3.11, 3.12, 3.13
+and 3.14.
 
----
-
+***
 ## Troubleshooting
 
 ```bash
-# port already in use
+# Port already in use
 python manage.py runserver 8080
 
-# reset the SQLite database
+# Reset the SQLite database
 rm db.sqlite3
 python manage.py migrate
 python manage.py seed_data
 
-# DB schema out of sync
+# Schema out of sync
 python manage.py makemigrations
 python manage.py migrate
+```
+
+***
+## Tests
+
+Unit tests live in `shop/tests.py` and cover customer registration, order
+state transitions, ticket creation, damage handling, delivery and the
+material catalog. Run them with:
+
+```bash
+python manage.py test shop
 ```

@@ -46,9 +46,9 @@
           <td style="font-size:12px">
             {% if order.due_date %}
               <span {% if order.pk in overdue_ids %}style="color:#dc2626;font-weight:600"{% endif %}>
-                {{ order.due_date|date:"M j, Y" }}{% if order.pk in overdue_ids %} ⚠{% endif %}
+                {{ order.due_date|date:"M j, Y" }}{% if order.pk in overdue_ids %} <i class="bi bi-exclamation-triangle"></i>{% endif %}
               </span>
-            {% else %}—{% endif %}
+            {% else %}not set{% endif %}
           </td>
           <td>{{ order.items.count }}</td>
           <td>${{ order.final_amount }}</td>

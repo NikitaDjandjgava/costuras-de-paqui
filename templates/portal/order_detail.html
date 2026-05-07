@@ -10,7 +10,7 @@
   .order-hero p { color: var(--muted); font-size: 0.9rem; }
   .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
   .meta-box { background: #fff; border: 1px solid var(--border); padding: 1.25rem; border-radius: 2px; }
-  .meta-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 0.3rem; }
+  .meta-label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 0.3rem; }
   .meta-val { font-weight: 600; font-size: 0.95rem; }
 
   /* TIMELINE */
@@ -37,7 +37,7 @@
   .garment-header { background: var(--cream); padding: 1rem 1.25rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
   .garment-name { font-weight: 600; font-size: 0.95rem; }
   .garment-body { padding: 1.25rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem 1.5rem; }
-  .detail-item label { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); display: block; margin-bottom: 0.2rem; }
+  .detail-item label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); display: block; margin-bottom: 0.2rem; }
   .detail-item span { font-size: 0.9rem; }
   .notes-box { grid-column: 1/-1; background: var(--cream); padding: 0.75rem 1rem; border-radius: 2px; font-size: 0.85rem; color: var(--muted); }
 
@@ -58,7 +58,7 @@
 {% endblock %}
 
 {% block content %}
-<a href="{% url 'portal_dashboard' %}" class="back-link">← Back to Dashboard</a>
+<a href="{% url 'portal_dashboard' %}" class="back-link"><i class="bi bi-arrow-left"></i> Back to dashboard</a>
 
 <div class="order-hero">
   <div>
@@ -95,10 +95,10 @@
 <!-- DELIVERY CONFIRMATION -->
 {% if delivery and delivery.is_delivered %}
 <div class="delivery-banner">
-  <span class="icon">✅</span>
+  <span class="icon"><i class="bi bi-check-circle"></i></span>
   <div>
     <h3>Order Delivered!</h3>
-    <p>Delivered on {{ delivery.delivery_date|date:"F j, Y" }} via {{ delivery.delivery_method }}{% if delivery.received_by %} — received by {{ delivery.received_by }}{% endif %}</p>
+    <p>Delivered on {{ delivery.delivery_date|date:"F j, Y" }} via {{ delivery.delivery_method }}{% if delivery.received_by %}, received by {{ delivery.received_by }}{% endif %}</p>
   </div>
 </div>
 {% elif order.status == 'ready_for_delivery' or order.status == 'completed' %}
@@ -135,22 +135,22 @@
     <!-- Production Timeline -->
     {% if item.tickets.all %}
     <div style="padding:1.25rem;border-top:1px solid var(--border);">
-      <div style="font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:1rem;">Production Progress</div>
+      <div style="font-size:0.8rem;font-weight:600;letter-spacing:0.08em;color:var(--muted);margin-bottom:1rem;">Production Progress</div>
       {% for ticket in item.tickets.all %}
       <div style="margin-bottom:1.25rem;">
-        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:0.75rem;">Ticket {{ ticket.ticket_code }} — <span class="badge badge-{{ ticket.status }}">{{ ticket.get_status_display }}</span></div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:0.75rem;">Ticket {{ ticket.ticket_code }}, <span class="badge badge-{{ ticket.status }}">{{ ticket.get_status_display }}</span></div>
         <div class="timeline">
           {% for history in ticket.status_history.all %}
           <div class="tl-item">
             <div class="tl-dot done"></div>
             <div class="tl-stage">{{ history.stage.stage_name }}</div>
-            <div class="tl-time">{{ history.changed_at|date:"M d, Y — g:i A" }}</div>
+            <div class="tl-time">{{ history.changed_at|date:"M d, Y, g:i A" }}</div>
           </div>
           {% endfor %}
           {% if ticket.current_stage %}
           <div class="tl-item">
             <div class="tl-dot current"></div>
-            <div class="tl-stage">{{ ticket.current_stage.stage_name }} <span style="color:var(--gold);font-size:0.75rem;">← Current</span></div>
+            <div class="tl-stage">{{ ticket.current_stage.stage_name }} <span style="color:var(--gold);font-size:0.75rem;">(current stage)</span></div>
           </div>
           {% endif %}
         </div>

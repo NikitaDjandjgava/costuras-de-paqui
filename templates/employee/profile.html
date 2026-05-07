@@ -20,11 +20,11 @@
   <div style="display:grid;gap:0.75rem;">
     <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border);">
       <span style="color:var(--muted);font-size:0.85rem;">Email</span>
-      <span style="font-size:0.875rem;">{{ employee.email|default:"—" }}</span>
+      <span style="font-size:0.875rem;">{{ employee.email|default:"not set" }}</span>
     </div>
     <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border);">
       <span style="color:var(--muted);font-size:0.85rem;">Phone</span>
-      <span style="font-size:0.875rem;">{{ employee.phone|default:"—" }}</span>
+      <span style="font-size:0.875rem;">{{ employee.phone|default:"not set" }}</span>
     </div>
     <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border);">
       <span style="color:var(--muted);font-size:0.85rem;">Role</span>
@@ -32,7 +32,7 @@
     </div>
     <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border);">
       <span style="color:var(--muted);font-size:0.85rem;">Specialty</span>
-      <span style="font-size:0.875rem;">{{ employee.specialty|default:"—" }}</span>
+      <span style="font-size:0.875rem;">{{ employee.specialty|default:"not set" }}</span>
     </div>
     <div style="display:flex;justify-content:space-between;padding:0.5rem 0;">
       <span style="color:var(--muted);font-size:0.85rem;">Joined</span>

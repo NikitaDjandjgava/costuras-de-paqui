@@ -207,4 +207,4 @@ class OrderItemMaterialForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['material'].queryset = Material.objects.filter(is_active=True)
-        self.fields['material'].empty_label = '— Select a material —'
+        self.fields['material'].empty_label = 'Select a material'

@@ -235,25 +235,25 @@ erDiagram
 
 ## 4.1 Reading the diagram
 
-- A **Customer** can place 0..N **CustomerOrders**, but every order must have
+* A **Customer** can place 0..N **CustomerOrders**, but every order must have
   exactly one customer (the FK is `on_delete=PROTECT` so a customer with
   orders cannot be deleted).
-- An **Order** can hold 0..N **OrderItems** (garments). Each garment belongs
+* An **Order** can hold 0..N **OrderItems** (garments). Each garment belongs
   to exactly one order; if the order is deleted, the garments cascade.
-- An **OrderItem** can have 0..N **Measurements** and 0..N **WorkTickets**.
-- A **WorkTicket** has at most one *current* `ProductionStage` (the live
+* An **OrderItem** can have 0..N **Measurements** and 0..N **WorkTickets**.
+* A **WorkTicket** has at most one *current* `ProductionStage` (the live
   status), and 0..N rows in `TicketStatusHistory` recording every previous
   transition. The append-only history is what makes status changes auditable.
-- A **WorkTicket** has 0..N `TaskAssignment` rows; only one of them at a time
-  has `assignment_status='current'` (the application enforces that — when a
+* A **WorkTicket** has 0..N `TaskAssignment` rows; only one of them at a time
+  has `assignment_status='current'` (the application enforces that , when a
   new assignment is created, the previous current one is flipped to
   `reassigned`).
-- A **CustomerOrder** has 0..1 **Delivery** (`OneToOneField`) and 0..N
+* A **CustomerOrder** has 0..1 **Delivery** (`OneToOneField`) and 0..N
   **Payments**.
-- The **Customer** and **Employee** tables can each link, optionally, to one
+* The **Customer** and **Employee** tables can each link, optionally, to one
   `auth.User` so that the customer-portal and the employee-portal can
   authenticate them.
-- An **OrderItem** can list 0..N materials it consumes via
+* An **OrderItem** can list 0..N materials it consumes via
   **OrderItemMaterial** rows. Each row references a single `Material` from
   the catalog and stores the quantity, the unit and an optional color
   override. Materials are referenced with `on_delete=PROTECT` so a catalog

@@ -28,8 +28,8 @@
           <td style="padding-left:16px">
             <a href="{% url 'customer_detail' c.pk %}" style="font-weight:600;color:#7c3aed">{{ c.full_name }}</a>
           </td>
-          <td>{{ c.phone|default:"—" }}</td>
-          <td>{{ c.email|default:"—" }}</td>
+          <td>{{ c.phone|default:"not set" }}</td>
+          <td>{{ c.email|default:"not set" }}</td>
           <td><span class="badge" style="background:#ede9fe;color:#7c3aed">{{ c.order_count }}</span></td>
           <td style="font-size:12px;color:#6b7280">{{ c.created_at|date:"M j, Y" }}</td>
           <td>

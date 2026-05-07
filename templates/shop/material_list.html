@@ -38,16 +38,16 @@
         <tr>
           <td style="padding-left:16px;font-weight:600">{{ m.name }}</td>
           <td><span class="badge-status badge-in_production">{{ m.get_category_display }}</span></td>
-          <td>{{ m.color|default:"—" }}</td>
+          <td>{{ m.color|default:"not set" }}</td>
           <td>{{ m.get_default_unit_display }}</td>
           <td>${{ m.unit_cost }}</td>
-          <td style="font-size:13px;color:#6b7280">{{ m.supplier|default:"—" }}</td>
+          <td style="font-size:13px;color:#6b7280">{{ m.supplier|default:"not set" }}</td>
           <td>{{ m.usage_count }} garment(s)</td>
           <td>
             {% if m.is_active %}
-              <span style="color:#059669">●</span>
+              <span style="color:#059669"><i class="bi bi-circle-fill"></i></span>
             {% else %}
-              <span style="color:#9ca3af">●</span>
+              <span style="color:#9ca3af"><i class="bi bi-circle-fill"></i></span>
             {% endif %}
           </td>
           <td>
@@ -57,7 +57,7 @@
         {% empty %}
         <tr><td colspan="9" class="text-center text-muted py-4">
           No materials in the catalog yet.
-          <a href="{% url 'material_create' %}">Add the first one →</a>
+          <a href="{% url 'material_create' %}">Add the first one.</a>
         </td></tr>
         {% endfor %}
       </tbody>

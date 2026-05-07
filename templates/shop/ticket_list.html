@@ -46,19 +46,19 @@
           </td>
           <td style="font-size:13px">{{ ticket.order_item.garment_type }}</td>
           <td style="font-size:13px">{{ ticket.order_item.order.customer.full_name }}</td>
-          <td style="font-size:12px">{{ ticket.current_stage.stage_name|default:"—" }}</td>
+          <td style="font-size:12px">{{ ticket.current_stage.stage_name|default:"not set" }}</td>
           <td><span class="badge-status badge-{{ ticket.status }}">{{ ticket.get_status_display }}</span></td>
           <td><span class="badge-status badge-{{ ticket.priority }}">{{ ticket.get_priority_display }}</span></td>
           <td style="font-size:12px">
             {% for a in ticket.assignments.all %}{% if a.assignment_status == 'current' %}{{ a.employee.full_name }}{% endif %}{% endfor %}
-            {% if not ticket.current_assignee %}—{% endif %}
+            {% if not ticket.current_assignee %},{% endif %}
           </td>
           <td style="font-size:12px">
             {% if ticket.deadline %}
               <span {% if ticket.is_overdue %}style="color:#dc2626;font-weight:600"{% endif %}>
-                {{ ticket.deadline|date:"M j" }}{% if ticket.is_overdue %} ⚠{% endif %}
+                {{ ticket.deadline|date:"M j" }}{% if ticket.is_overdue %} <i class="bi bi-exclamation-triangle"></i>{% endif %}
               </span>
-            {% else %}—{% endif %}
+            {% else %}not set{% endif %}
           </td>
           <td><a href="{% url 'ticket_detail' ticket.pk %}" class="btn btn-sm btn-outline-primary">View</a></td>
         </tr>

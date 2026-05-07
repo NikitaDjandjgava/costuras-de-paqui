@@ -34,7 +34,7 @@
 
     {% if errors %}
     <ul class="error-list">
-      {% for e in errors %}<li>⚠ {{ e }}</li>{% endfor %}
+      {% for error_message in errors %}<li><i class="bi bi-exclamation-triangle"></i> {{ error_message }}</li>{% endfor %}
     </ul>
     {% endif %}
 
@@ -73,7 +73,7 @@
           <input type="password" name="password2" placeholder="Repeat password" required>
         </div>
       </div>
-      <button type="submit" class="btn btn-primary btn-full">Create Account →</button>
+      <button type="submit" class="btn btn-primary btn-full">Create account</button>
     </form>
   </div>
 

@@ -28,7 +28,7 @@
 <!-- MY ASSIGNED TICKETS -->
 <div class="card">
   <div class="card-header">
-    <span class="card-title">🎫 My Assigned Tickets</span>
+    <span class="card-title"><i class="bi bi-ticket-detailed"></i> My assigned tickets</span>
     <a href="{% url 'emp_my_tickets' %}" class="btn btn-outline btn-sm">View All</a>
   </div>
   {% if my_tickets %}
@@ -50,19 +50,19 @@
         <td><code style="color:var(--accent);font-family:'DM Mono',monospace;font-size:0.8rem;">{{ ticket.ticket_code }}</code></td>
         <td>{{ ticket.order_item.garment_type }}</td>
         <td>{{ ticket.order_item.order.customer.full_name }}</td>
-        <td>{{ ticket.current_stage.stage_name|default:"—" }}</td>
+        <td>{{ ticket.current_stage.stage_name|default:"not set" }}</td>
         <td>
           <span class="priority-dot priority-{{ ticket.priority }}"></span>
           {{ ticket.get_priority_display }}
         </td>
         <td>
           {% if ticket.deadline %}
-            {% if ticket.is_overdue %}<span style="color:var(--red);">⚠ {% endif %}
+            {% if ticket.is_overdue %}<span style="color:var(--red);">overdue {% endif %}
             {{ ticket.deadline|date:"M d" }}
             {% if ticket.is_overdue %}</span>{% endif %}
-          {% else %}—{% endif %}
+          {% else %}not set{% endif %}
         </td>
-        <td><a href="{% url 'emp_ticket_detail' ticket.pk %}" class="btn btn-outline btn-sm">Update →</a></td>
+        <td><a href="{% url 'emp_ticket_detail' ticket.pk %}" class="btn btn-outline btn-sm">Update</a></td>
       </tr>
       {% endfor %}
     </tbody>

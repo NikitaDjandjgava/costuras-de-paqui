@@ -30,7 +30,6 @@
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.2em;
-    text-transform: uppercase;
     color: var(--gold);
     border: 1px solid rgba(201,168,76,0.4);
     padding: 0.35rem 1rem;
@@ -194,7 +193,7 @@
     <p>Order custom garments online, track your production in real time, and receive your perfectly tailored pieces at your door.</p>
     <div class="hero-cta">
       <a href="{% url 'portal_register' %}" class="btn-hero-primary">✦ Start Your Order</a>
-      <a href="{% url 'portal_login' %}" class="btn-hero-outline">Sign In →</a>
+      <a href="{% url 'portal_login' %}" class="btn-hero-outline">Sign in</a>
     </div>
   </div>
 </section>
@@ -217,7 +216,7 @@
       <p>Follow your garment through every production stage from cutting to finishing.</p>
     </div>
     <div class="feature-card">
-      <span class="feature-icon">📦</span>
+      <span class="feature-icon"><i class="bi bi-box-seam"></i></span>
       <h3>Flexible Delivery</h3>
       <p>Choose pickup or delivery. We'll notify you the moment your order is ready.</p>
     </div>
@@ -269,19 +268,19 @@
       <div style="font-size:2.5rem;margin-bottom:1rem;">👑</div>
       <h3 style="font-family:'Playfair Display',serif;color:#fff;margin-bottom:0.5rem;">Owner / Admin</h3>
       <p style="color:rgba(255,255,255,0.5);font-size:0.85rem;margin-bottom:1.5rem;">Full system control. Manage orders, employees, payments, reports, and all operations.</p>
-      <a href="/admin/" style="display:inline-block;background:var(--gold);color:var(--dark);padding:0.65rem 1.5rem;border-radius:2px;text-decoration:none;font-weight:600;font-size:0.875rem;">Admin Panel →</a>
+      <a href="/admin/" style="display:inline-block;background:var(--gold);color:var(--dark);padding:0.65rem 1.5rem;border-radius:2px;text-decoration:none;font-weight:600;font-size:0.875rem;">Admin panel</a>
     </div>
     <div style="background:var(--dark);border-radius:2px;padding:2rem;text-align:center;border:1px solid rgba(201,168,76,0.3);">
       <div style="font-size:2.5rem;margin-bottom:1rem;">🧵</div>
       <h3 style="font-family:'Playfair Display',serif;color:#fff;margin-bottom:0.5rem;">Staff / Employee</h3>
       <p style="color:rgba(255,255,255,0.5);font-size:0.85rem;margin-bottom:1.5rem;">View assigned tickets, update production stages, and track orders in progress.</p>
-      <a href="{% url 'emp_login' %}" style="display:inline-block;background:var(--gold);color:var(--dark);padding:0.65rem 1.5rem;border-radius:2px;text-decoration:none;font-weight:600;font-size:0.875rem;">Staff Login →</a>
+      <a href="{% url 'emp_login' %}" style="display:inline-block;background:var(--gold);color:var(--dark);padding:0.65rem 1.5rem;border-radius:2px;text-decoration:none;font-weight:600;font-size:0.875rem;">Staff login</a>
     </div>
     <div style="background:var(--dark);border-radius:2px;padding:2rem;text-align:center;">
       <div style="font-size:2.5rem;margin-bottom:1rem;">👗</div>
       <h3 style="font-family:'Playfair Display',serif;color:#fff;margin-bottom:0.5rem;">Customer</h3>
       <p style="color:rgba(255,255,255,0.5);font-size:0.85rem;margin-bottom:1.5rem;">Book garments, track your order status in real time, and manage your profile.</p>
-      <a href="{% url 'portal_register' %}" style="display:inline-block;background:var(--gold);color:var(--dark);padding:0.65rem 1.5rem;border-radius:2px;text-decoration:none;font-weight:600;font-size:0.875rem;">Get Started →</a>
+      <a href="{% url 'portal_register' %}" style="display:inline-block;background:var(--gold);color:var(--dark);padding:0.65rem 1.5rem;border-radius:2px;text-decoration:none;font-weight:600;font-size:0.875rem;">Get started</a>
     </div>
   </div>
 </div>
@@ -291,7 +290,7 @@
   <div class="cta-inner">
     <h2>Ready for your perfect fit?</h2>
     <p>Join hundreds of happy customers who trust StitchPro with their wardrobe.</p>
-    <a href="{% url 'portal_register' %}" class="btn-cta">Get Started — It's Free</a>
+    <a href="{% url 'portal_register' %}" class="btn-cta">Get Started, It's Free</a>
   </div>
 </div>
 {% endblock %}
