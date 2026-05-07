@@ -109,8 +109,11 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = 'static/'
-STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+# Only declare the project-level static dir if it actually exists so that
+# missing folder doesn't break collectstatic in fresh checkouts.
+if (BASE_DIR / 'static').is_dir():
+    STATICFILES_DIRS = [BASE_DIR / 'static']
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 MEDIA_URL = '/media/'
@@ -202,6 +205,22 @@ UNFOLD = {
                         "title": "Damage Incidents",
                         "icon": "report_problem",
                         "link": "/admin/shop/damageincident/",
+                    },
+                ],
+            },
+            {
+                "title": "Materials",
+                "separator": True,
+                "items": [
+                    {
+                        "title": "Material Catalog",
+                        "icon": "inventory_2",
+                        "link": "/admin/shop/material/",
+                    },
+                    {
+                        "title": "Per-Garment Usage",
+                        "icon": "scale",
+                        "link": "/admin/shop/orderitemmaterial/",
                     },
                 ],
             },

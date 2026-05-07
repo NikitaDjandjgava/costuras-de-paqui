@@ -181,6 +181,13 @@
     </div>
 
     <div class="sidebar-section">
+      <div class="sidebar-label">Materials</div>
+      <a href="{% url 'material_list' %}" class="sidebar-link {% if 'material' in request.resolver_match.url_name %}active{% endif %}">
+        <i class="bi bi-box-seam"></i> Material Catalog
+      </a>
+    </div>
+
+    <div class="sidebar-section">
       <div class="sidebar-label">People</div>
       <a href="{% url 'employee_list' %}" class="sidebar-link {% if 'employee' in request.resolver_match.url_name %}active{% endif %}">
         <i class="bi bi-person-badge"></i> Employees

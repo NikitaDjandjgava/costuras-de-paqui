@@ -12,6 +12,14 @@ class Customer(models.Model):
     email = models.EmailField(blank=True)
     address = models.TextField(blank=True)
     notes = models.TextField(blank=True)
+    user = models.OneToOneField(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='customer',
+        help_text='Optional user account for self-service portal access.'
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -28,11 +36,11 @@ class Customer(models.Model):
 
     @property
     def total_orders(self):
-        return self.customerorder_set.count()
+        return self.orders.count()
 
     @property
     def active_orders(self):
-        return self.customerorder_set.exclude(status__in=['delivered', 'cancelled']).count()
+        return self.orders.exclude(status__in=['delivered', 'cancelled']).count()
 
 
 class Employee(models.Model):
@@ -71,7 +79,7 @@ class Employee(models.Model):
 
     @property
     def current_assignments(self):
-        return self.taskassignment_set.filter(assignment_status='current').count()
+        return self.task_assignments.filter(assignment_status='current').count()
 
 
 class EmployeeAvailability(models.Model):
@@ -468,3 +476,88 @@ class Delivery(models.Model):
     def __str__(self):
         status = "Delivered" if self.is_delivered else "Pending"
         return f"Delivery for Order #{self.order_id} — {status}"
+
+
+class Material(models.Model):
+    """Reference catalog of materials (fabric, thread, buttons, lining, …)
+    used in the production of garments. Linked per-garment via
+    :class:`OrderItemMaterial`. Implements PDF Core Module #9 — Material
+    Tracking (mandatory)."""
+
+    CATEGORY_CHOICES = [
+        ('fabric', 'Fabric'),
+        ('thread', 'Thread'),
+        ('button', 'Buttons & Fasteners'),
+        ('lining', 'Lining'),
+        ('zipper', 'Zippers'),
+        ('trim', 'Trim & Lace'),
+        ('accessory', 'Accessory'),
+        ('other', 'Other'),
+    ]
+
+    UNIT_CHOICES = [
+        ('m', 'Meters'),
+        ('cm', 'Centimeters'),
+        ('yd', 'Yards'),
+        ('units', 'Units / Pieces'),
+        ('roll', 'Rolls'),
+        ('spool', 'Spools'),
+        ('kg', 'Kilograms'),
+    ]
+
+    name = models.CharField(max_length=150)
+    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default='fabric')
+    color = models.CharField(max_length=100, blank=True)
+    default_unit = models.CharField(max_length=10, choices=UNIT_CHOICES, default='m')
+    supplier = models.CharField(max_length=200, blank=True,
+                                 help_text='Optional supplier / vendor name')
+    unit_cost = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal('0.00'),
+                                     help_text='Indicative cost per default unit')
+    notes = models.TextField(blank=True)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['category', 'name']
+        verbose_name = 'Material'
+        verbose_name_plural = 'Materials'
+        unique_together = ('name', 'color')
+
+    def __str__(self):
+        if self.color:
+            return f"{self.name} ({self.color}) — {self.get_category_display()}"
+        return f"{self.name} — {self.get_category_display()}"
+
+
+class OrderItemMaterial(models.Model):
+    """How much of a given :class:`Material` is consumed by a specific
+    :class:`OrderItem`. Per-item color/notes overrides are supported so the
+    same fabric in two different colorways doesn't require two catalog
+    rows."""
+
+    order_item = models.ForeignKey(OrderItem, on_delete=models.CASCADE, related_name='materials_used')
+    material = models.ForeignKey(Material, on_delete=models.PROTECT, related_name='usage_records')
+    quantity = models.DecimalField(max_digits=10, decimal_places=2,
+                                    validators=[MinValueValidator(Decimal('0.01'))])
+    unit = models.CharField(max_length=10, choices=Material.UNIT_CHOICES, default='m',
+                             help_text='Unit used for this garment (defaults to material default)')
+    color_override = models.CharField(max_length=100, blank=True,
+                                       help_text='Override the catalog color for this item if needed')
+    notes = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['order_item', 'material']
+        verbose_name = 'Order Item Material'
+        verbose_name_plural = 'Order Item Materials'
+
+    def __str__(self):
+        return f"{self.material.name} × {self.quantity} {self.unit} for {self.order_item.garment_type}"
+
+    @property
+    def effective_color(self):
+        return self.color_override or self.material.color
+
+    @property
+    def line_cost(self):
+        return self.quantity * self.material.unit_cost

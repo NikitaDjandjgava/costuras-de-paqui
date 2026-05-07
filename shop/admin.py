@@ -9,7 +9,8 @@ from .models import (
     Customer, Employee, EmployeeAvailability,
     ProductionStage, CustomerOrder, OrderItem,
     Measurement, WorkTicket, TaskAssignment,
-    TicketStatusHistory, DamageIncident, Payment, Delivery
+    TicketStatusHistory, DamageIncident, Payment, Delivery,
+    Material, OrderItemMaterial
 )
 
 
@@ -34,6 +35,13 @@ class WorkTicketInline(TabularInline):
     fields = ('ticket_code', 'priority', 'status', 'current_stage', 'deadline')
     readonly_fields = ('ticket_code',)
     show_change_link = True
+
+
+class OrderItemMaterialInline(TabularInline):
+    model = OrderItemMaterial
+    extra = 1
+    fields = ('material', 'quantity', 'unit', 'color_override', 'notes')
+    autocomplete_fields = ['material']
 
 
 class TaskAssignmentInline(TabularInline):
@@ -85,7 +93,7 @@ class CustomerAdmin(ModelAdmin):
         }),
     )
 
-    @display(description='Total Orders', ordering='customerorder__count')
+    @display(description='Total Orders')
     def display_total_orders(self, obj):
         return obj.total_orders
 
@@ -244,7 +252,7 @@ class OrderItemAdmin(ModelAdmin):
     list_filter = ('item_status', 'garment_type')
     search_fields = ('garment_type', 'description', 'order__customer__first_name',
                      'order__customer__last_name')
-    inlines = [MeasurementInline, WorkTicketInline, DamageIncidentInline]
+    inlines = [MeasurementInline, OrderItemMaterialInline, WorkTicketInline, DamageIncidentInline]
 
     @display(description='Status')
     def item_status_badge(self, obj):
@@ -390,3 +398,60 @@ class DeliveryAdmin(ModelAdmin):
     list_filter = ('delivery_method', 'is_delivered', 'delivery_date')
     search_fields = ('order__customer__first_name', 'order__customer__last_name', 'received_by')
     date_hierarchy = 'delivery_date'
+
+
+@admin.register(Material)
+class MaterialAdmin(ModelAdmin):
+    list_display = ('name', 'category_badge', 'color', 'default_unit',
+                    'unit_cost', 'supplier', 'is_active', 'usage_count')
+    list_filter = ('category', 'is_active', 'default_unit')
+    search_fields = ('name', 'color', 'supplier', 'notes')
+    fieldsets = (
+        ('Material', {
+            'fields': (('name', 'category'), ('color', 'default_unit'), 'supplier')
+        }),
+        ('Pricing & Status', {
+            'fields': (('unit_cost', 'is_active'),)
+        }),
+        ('Notes', {
+            'fields': ('notes',),
+            'classes': ('collapse',),
+        }),
+    )
+
+    @display(description='Category')
+    def category_badge(self, obj):
+        colors = {
+            'fabric': '#7c3aed',
+            'thread': '#0284c7',
+            'button': '#d97706',
+            'lining': '#6b7280',
+            'zipper': '#059669',
+            'trim': '#db2777',
+            'accessory': '#ea580c',
+            'other': '#475569',
+        }
+        color = colors.get(obj.category, '#6b7280')
+        return format_html(
+            '<span style="background:{};color:#fff;padding:2px 8px;border-radius:12px;font-size:11px">{}</span>',
+            color, obj.get_category_display()
+        )
+
+    @display(description='Used in')
+    def usage_count(self, obj):
+        c = obj.usage_records.count()
+        return f"{c} garment(s)"
+
+
+@admin.register(OrderItemMaterial)
+class OrderItemMaterialAdmin(ModelAdmin):
+    list_display = ('material', 'order_item', 'quantity', 'unit', 'effective_color_display', 'created_at')
+    list_filter = ('material__category', 'unit')
+    search_fields = ('material__name', 'order_item__garment_type',
+                     'order_item__order__customer__first_name',
+                     'order_item__order__customer__last_name')
+    autocomplete_fields = ['material', 'order_item']
+
+    @display(description='Color')
+    def effective_color_display(self, obj):
+        return obj.effective_color or '—'

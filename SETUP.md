@@ -1,30 +1,45 @@
 # Sewing Shop Management System — Setup & Run Guide
 
-## Prerequisites
-- Python 3.8+
-- pip
+## 1. Prerequisites
 
-## 1. Clone & Setup Virtual Environment
+- **Python 3.10 – 3.14** (3.14 is supported via a compatibility shim — see
+  end of this file).
+- `pip`
+- (optional) **PostgreSQL 13+** for non-SQLite use.
+
+## 2. Clone and create a virtual environment
 
 ```bash
-cd sewingshop
+cd costuras-de-paqui
+
 python -m venv venv
-source venv/bin/activate          # macOS/Linux
-# or: venv\Scripts\activate        # Windows
+# Windows PowerShell
+venv\Scripts\Activate.ps1
+# Windows cmd.exe
+venv\Scripts\activate.bat
+# macOS / Linux
+source venv/bin/activate
 ```
 
-## 2. Install Dependencies
+## 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## 3. Configure Environment
+## 4. Configure environment
 
-The app comes configured for **SQLite by default** (no database setup needed).
+The repository ships an `.env.example` that already sets `USE_SQLITE=True`
+so the project boots with **zero** database setup. Copy it:
 
-For **PostgreSQL**, edit `.env` or set environment variables:
+```bash
+cp .env.example .env       # macOS / Linux
+copy .env.example .env     # Windows
 ```
+
+To use **PostgreSQL** instead, set:
+
+```env
 USE_SQLITE=False
 DB_NAME=sewingshop_db
 DB_USER=postgres
@@ -33,102 +48,96 @@ DB_HOST=localhost
 DB_PORT=5432
 ```
 
-## 4. Run Migrations
+## 5. Migrations
 
 ```bash
 python manage.py migrate
 ```
 
-## 5. Load Demo Data
+## 6. Demo data
 
 ```bash
 python manage.py seed_data
 ```
 
-Creates sample customers, employees, orders, and workflows.
+This creates the superuser (`admin` / `admin123`), a portal-enabled customer
+(`isabella@email.com` / `customer123`), six staff users (all with
+`staff123`), the eight production stages and four representative orders
+covering: a delivered order, an in-production order, an overdue urgent
+order, and a freshly received order.
 
-## 6. Start Server
+## 7. Run
 
 ```bash
 python manage.py runserver
 ```
 
-## Access
+Open one of:
 
-- **App**: http://127.0.0.1:8000/
-- **Admin**: http://127.0.0.1:8000/admin/
-- **Employee Portal**: http://127.0.0.1:8000/staff/login/
-- **Customer Portal**: http://127.0.0.1:8000/portal/
+| URL                                  | Audience          | Login                                 |
+| ------------------------------------ | ----------------- | ------------------------------------- |
+| http://127.0.0.1:8000/portal/        | Customers (public)| `isabella@email.com` / `customer123`  |
+| http://127.0.0.1:8000/staff/login/   | Employees         | `carlos.ruiz@stitchpro.com` / `staff123` |
+| http://127.0.0.1:8000/dashboard/     | Shop staff        | `admin` / `admin123`                  |
+| http://127.0.0.1:8000/admin/         | Manager / admin   | `admin` / `admin123`                  |
 
-### Credentials
+## 8. Where things live
 
-**Admin / Staff**
-- Username: `admin`
-- Password: `admin123`
+| Path                                | Purpose                                   |
+| ----------------------------------- | ----------------------------------------- |
+| `shop/models.py`                    | Database schema (13 models)               |
+| `shop/views.py`                     | Staff, employee and customer-portal views |
+| `shop/admin.py`                     | Django Unfold admin configuration         |
+| `shop/forms.py`                     | ModelForms for every workflow             |
+| `shop/urls.py`                      | All `/customers/`, `/orders/`, `/tickets/`, `/staff/`, `/portal/` routes |
+| `shop/management/commands/seed_data.py` | Demo data loader                      |
+| `templates/shop/`                   | Staff dashboard & forms (Bootstrap 5)    |
+| `templates/employee/`               | Employee portal                          |
+| `templates/portal/`                 | Public customer portal                   |
+| `docs/`                             | Submission documents                     |
 
-**Staff Accounts** (password: `staff123`)
-- maria.lopez@stitchpro.com
-- carlos.ruiz@stitchpro.com
-- ana.torres@stitchpro.com
-- luis.morales@stitchpro.com
-- sofia.reyes@stitchpro.com
-- diego.vega@stitchpro.com
+## 9. Production deployment
 
----
+The repository is ready for Railway / Heroku-style deployment:
 
-## Project Structure
+- `Procfile` — `web: gunicorn sewingshop.wsgi --log-file -`
+- `railway.toml` — runs `migrate`, `seed_data`, `gunicorn`
+- `whitenoise` — serves static files
+- `dj-database-url` — auto-picks `DATABASE_URL` for the database
 
-- `shop/` — Main Django app
-  - `models.py` — 13 normalized data models
-  - `views.py` — All workflow views (dashboard, customers, orders, tickets, etc.)
-  - `admin.py` — Django Unfold admin UI
-  - `forms.py` — Django forms for all models
-  - `urls.py` — URL routing
-  - `management/commands/seed_data.py` — Demo data loader
-- `sewingshop/` — Django project settings
-- `templates/` — HTML templates for shop, employee, and customer portals
+Set:
 
----
-
-## Main Workflows
-
-1. **Create Customer** → Orders → Order Items + Measurements
-2. **Create Work Tickets** → Production Stages → Task Assignments
-3. **Quality Control** → Damage Incidents + Resolution
-4. **Payments** → Payment records per order
-5. **Delivery** → Mark orders as delivered
-
----
-
-## Running Without Debug
-
-For production:
-
-```bash
-DEBUG=False python manage.py runserver
-```
-
-Or set in `.env`:
-```
+```env
+SECRET_KEY=<generate a long random string>
 DEBUG=False
+ALLOWED_HOSTS=yourdomain.com,*.railway.app
+DATABASE_URL=postgres://...
 ```
 
----
+then `python manage.py collectstatic --noinput`.
 
-## Troubleshooting
+## 10. Notes on Python 3.14
 
-### Port 8000 already in use
+Django 4.2 LTS does not officially support Python 3.14 because
+`django.template.context.BaseContext.__copy__` uses `copy(super())` — a
+construct that the new `super` proxy in Python 3.14 no longer copies. The
+project ships a small compatibility shim in `shop/apps.py` (in
+`ShopConfig.ready`) that monkey-patches the method only when running on
+Python ≥ 3.14, so the app runs on every Python version from 3.10 through
+3.14.
+
+If you prefer a stock environment, run on Python 3.10–3.13.
+
+## 11. Common operations
+
 ```bash
-python manage.py runserver 8080
-```
+# create another superuser
+python manage.py createsuperuser
 
-### Database errors
-```bash
-python manage.py migrate --run-syncdb
-```
+# run the test client against your local install
+python manage.py shell
 
-### Reset database
-```bash
+# reset the SQLite database from scratch
 rm db.sqlite3
 python manage.py migrate
 python manage.py seed_data

@@ -1,5 +1,7 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
+from django.contrib.auth import login, logout, authenticate
 from django.contrib import messages
 from django.db.models import Count, Q, Sum
 from django.utils import timezone
@@ -9,12 +11,14 @@ from decimal import Decimal
 from .models import (
     Customer, CustomerOrder, OrderItem, Measurement,
     WorkTicket, TaskAssignment, TicketStatusHistory,
-    DamageIncident, Payment, Delivery, Employee, ProductionStage
+    DamageIncident, Payment, Delivery, Employee, ProductionStage,
+    Material, OrderItemMaterial
 )
 from .forms import (
     CustomerForm, CustomerOrderForm, OrderItemForm, MeasurementForm,
     WorkTicketForm, TicketStatusUpdateForm, TaskAssignmentForm,
-    DamageIncidentForm, PaymentForm, DeliveryForm
+    DamageIncidentForm, PaymentForm, DeliveryForm,
+    MaterialForm, OrderItemMaterialForm
 )
 
 
@@ -188,7 +192,9 @@ def order_create(request):
 @login_required
 def order_detail(request, pk):
     order = get_object_or_404(CustomerOrder, pk=pk)
-    items = order.items.prefetch_related('measurements', 'tickets', 'damage_incidents')
+    items = order.items.prefetch_related(
+        'measurements', 'tickets', 'damage_incidents', 'materials_used__material'
+    )
     payments = order.payments.all()
     delivery = getattr(order, 'delivery', None)
     total_paid = payments.aggregate(t=Sum('amount'))['t'] or Decimal('0.00')
@@ -226,6 +232,15 @@ def order_status_update(request, pk):
     order = get_object_or_404(CustomerOrder, pk=pk)
     new_status = request.POST.get('status')
     if new_status and new_status in dict(CustomerOrder.STATUS_CHOICES):
+        # Business rule #2: an order must contain at least one order item before
+        # being moved into an active production state.
+        active_states = {'received', 'in_production', 'completed', 'ready_for_delivery', 'delivered'}
+        if new_status in active_states and not order.items.exists():
+            messages.error(
+                request,
+                'Add at least one garment/item before moving the order out of draft.'
+            )
+            return redirect('order_detail', pk=order.pk)
         order.status = new_status
         order.save(update_fields=['status'])
         messages.success(request, f'Order status updated to {order.get_status_display()}.')
@@ -513,10 +528,27 @@ def payment_add(request, order_pk):
     return redirect('order_detail', pk=order_pk)
 
 
+def _unresolved_damage(order):
+    """Helper: any unresolved damage incident across the order's items
+    blocks delivery (business rule #10)."""
+    return DamageIncident.objects.filter(
+        order_item__order=order, is_resolved=False
+    )
+
+
 @login_required
 def delivery_create(request, order_pk):
     order = get_object_or_404(CustomerOrder, pk=order_pk)
     if request.method == 'POST':
+        # Business rule #10: damaged items must be resolved before delivery.
+        blocking = _unresolved_damage(order)
+        if blocking.exists():
+            messages.error(
+                request,
+                f'Cannot schedule delivery: {blocking.count()} unresolved damage '
+                f'incident(s) on this order. Resolve them first.'
+            )
+            return redirect('order_detail', pk=order_pk)
         form = DeliveryForm(request.POST)
         if form.is_valid():
             delivery = form.save(commit=False)
@@ -525,7 +557,6 @@ def delivery_create(request, order_pk):
             if delivery.is_delivered:
                 order.status = 'delivered'
                 order.save(update_fields=['status'])
-                # Mark all items as delivered
                 order.items.update(item_status='delivered')
             else:
                 order.status = 'ready_for_delivery'
@@ -538,13 +569,21 @@ def delivery_create(request, order_pk):
 def delivery_confirm(request, order_pk):
     order = get_object_or_404(CustomerOrder, pk=order_pk)
     delivery = get_object_or_404(Delivery, order=order)
+    blocking = _unresolved_damage(order)
+    if blocking.exists():
+        messages.error(
+            request,
+            f'Cannot confirm delivery: {blocking.count()} unresolved damage '
+            f'incident(s) on this order. Resolve them first.'
+        )
+        return redirect('order_detail', pk=order_pk)
     delivery.is_delivered = True
     delivery.delivery_date = timezone.now().date()
     delivery.save()
     order.status = 'delivered'
     order.save(update_fields=['status'])
     order.items.update(item_status='delivered')
-    messages.success(request, f'Order #{order.pk} marked as delivered. ✓')
+    messages.success(request, f'Order #{order.pk} marked as delivered.')
     return redirect('order_detail', pk=order_pk)
 
 
@@ -605,6 +644,89 @@ def employee_list(request):
     return render(request, 'shop/employee_list.html', {'employees': employees})
 
 
+@login_required
+def material_list(request):
+    """Catalog of materials (Core Module #9 — Material Tracking)."""
+    q = request.GET.get('q', '')
+    category = request.GET.get('category', '')
+    materials = Material.objects.annotate(usage_count=Count('usage_records'))
+    if q:
+        materials = materials.filter(
+            Q(name__icontains=q) | Q(color__icontains=q) | Q(supplier__icontains=q)
+        )
+    if category:
+        materials = materials.filter(category=category)
+    return render(request, 'shop/material_list.html', {
+        'materials': materials,
+        'q': q,
+        'category': category,
+        'category_choices': Material.CATEGORY_CHOICES,
+    })
+
+
+@login_required
+def material_create(request):
+    if request.method == 'POST':
+        form = MaterialForm(request.POST)
+        if form.is_valid():
+            mat = form.save()
+            messages.success(request, f'Material "{mat.name}" added to catalog.')
+            return redirect('material_list')
+    else:
+        form = MaterialForm()
+    return render(request, 'shop/material_form.html', {
+        'form': form, 'title': 'Add Material to Catalog'
+    })
+
+
+@login_required
+def material_edit(request, pk):
+    mat = get_object_or_404(Material, pk=pk)
+    if request.method == 'POST':
+        form = MaterialForm(request.POST, instance=mat)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Material updated.')
+            return redirect('material_list')
+    else:
+        form = MaterialForm(instance=mat)
+    return render(request, 'shop/material_form.html', {
+        'form': form, 'material': mat, 'title': f'Edit {mat.name}'
+    })
+
+
+@login_required
+def orderitem_material_add(request, item_pk):
+    """Record a material used in this garment."""
+    item = get_object_or_404(OrderItem, pk=item_pk)
+    if request.method == 'POST':
+        form = OrderItemMaterialForm(request.POST)
+        if form.is_valid():
+            usage = form.save(commit=False)
+            usage.order_item = item
+            if not form.cleaned_data.get('unit'):
+                usage.unit = usage.material.default_unit
+            usage.save()
+            messages.success(request,
+                             f'Material "{usage.material.name}" recorded for this garment.')
+            return redirect('order_detail', pk=item.order.pk)
+    else:
+        form = OrderItemMaterialForm()
+    return render(request, 'shop/orderitem_material_form.html', {
+        'form': form, 'item': item
+    })
+
+
+@login_required
+def orderitem_material_remove(request, pk):
+    usage = get_object_or_404(OrderItemMaterial, pk=pk)
+    order_pk = usage.order_item.order.pk
+    if request.method == 'POST':
+        usage.delete()
+        messages.success(request, 'Material usage removed.')
+    return redirect('order_detail', pk=order_pk)
+
+
 def portal_home(request):
     """Public landing page for the sewing shop."""
     return render(request, 'portal/home.html')
@@ -617,7 +739,7 @@ def portal_register(request):
     if request.method == 'POST':
         first_name = request.POST.get('first_name', '').strip()
         last_name = request.POST.get('last_name', '').strip()
-        email = request.POST.get('email', '').strip()
+        email = request.POST.get('email', '').strip().lower()
         phone = request.POST.get('phone', '').strip()
         address = request.POST.get('address', '').strip()
         password1 = request.POST.get('password1', '')
@@ -627,7 +749,7 @@ def portal_register(request):
             errors.append('First and last name are required.')
         if not email:
             errors.append('Email is required.')
-        elif User.objects.filter(email=email).exists():
+        elif User.objects.filter(username=email).exists() or User.objects.filter(email=email).exists():
             errors.append('An account with this email already exists.')
         if password1 != password2:
             errors.append('Passwords do not match.')
@@ -639,7 +761,7 @@ def portal_register(request):
             username=email, email=email,
             password=password1, first_name=first_name, last_name=last_name
         )
-        customer = Customer.objects.create(
+        Customer.objects.create(
             user=user, first_name=first_name, last_name=last_name,
             email=email, phone=phone, address=address
         )
@@ -656,7 +778,7 @@ def portal_login(request):
             return redirect('dashboard')
         return redirect('portal_dashboard')
     if request.method == 'POST':
-        email = request.POST.get('email', '').strip()
+        email = request.POST.get('email', '').strip().lower()
         password = request.POST.get('password', '')
         user = authenticate(request, username=email, password=password)
         if user:
@@ -664,8 +786,8 @@ def portal_login(request):
             if user.is_staff:
                 return redirect('dashboard')
             return redirect('portal_dashboard')
-        else:
-            return render(request, 'portal/login.html', {'error': 'Invalid email or password.', 'email': email})
+        return render(request, 'portal/login.html',
+                      {'error': 'Invalid email or password.', 'email': email})
     return render(request, 'portal/login.html')
 
 
@@ -752,8 +874,9 @@ def portal_book(request):
             customer=customer,
             due_date=due_date,
             priority=priority,
-            status='pending',
+            status='received',
             payment_status='unpaid',
+            notes=notes,
         )
         OrderItem.objects.create(
             order=order,
@@ -804,7 +927,7 @@ def emp_login(request):
         if request.user.is_staff:
             return redirect('dashboard')
     if request.method == 'POST':
-        email = request.POST.get('email', '').strip()
+        email = request.POST.get('email', '').strip().lower()
         password = request.POST.get('password', '')
         user = authenticate(request, username=email, password=password)
         if user:
@@ -910,7 +1033,7 @@ def emp_my_tickets(request, employee):
 def emp_all_tickets(request, employee):
     tickets = WorkTicket.objects.select_related(
         'current_stage', 'order_item__order__customer'
-    ).prefetch_related('task_assignments__employee')
+    ).prefetch_related('assignments__employee')
     status_filter = request.GET.get('status')
     priority_filter = request.GET.get('priority')
     if status_filter:
@@ -954,7 +1077,7 @@ def emp_update_stage(request, pk, employee):
         TicketStatusHistory.objects.create(
             ticket=ticket,
             stage=stage,
-            changed_by=request.user,
+            changed_by=employee,
             comment=comment or f"Stage updated by {employee.full_name}"
         )
         messages.success(request, f'Stage updated to "{stage.stage_name}".')
@@ -971,26 +1094,28 @@ def emp_complete_ticket(request, pk, employee):
     comment = request.POST.get('comment', '').strip()
     ticket.status = 'completed'
     ticket.save()
-    # Try to find a "completed" or last stage
     last_stage = ProductionStage.objects.order_by('-stage_order').first()
     if last_stage:
         TicketStatusHistory.objects.create(
             ticket=ticket,
             stage=last_stage,
-            changed_by=request.user,
+            changed_by=employee,
             comment=comment or f"Completed by {employee.full_name}"
         )
-    # Check if all tickets for this order item are complete
     item = ticket.order_item
-    all_done = not item.tickets.exclude(status='completed').exists()
-    if all_done:
+    all_tickets_done = not item.tickets.exclude(
+        status__in=['completed', 'cancelled']
+    ).exists()
+    if all_tickets_done:
         item.item_status = 'completed'
-        item.save()
-        # Check order
+        item.save(update_fields=['item_status'])
         order = item.order
-        if not order.items.exclude(item_status='completed').exists():
-            order.status = 'ready'
-            order.save()
+        all_items_done = not order.items.exclude(
+            item_status__in=['completed', 'cancelled', 'delivered']
+        ).exists()
+        if all_items_done and order.status not in ['delivered', 'cancelled']:
+            order.status = 'ready_for_delivery'
+            order.save(update_fields=['status'])
     messages.success(request, f'Ticket {ticket.ticket_code} marked as completed!')
     return redirect('emp_my_tickets')
 

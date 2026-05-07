@@ -240,7 +240,11 @@
               <label class="form-label">Reported By</label>
               <select name="reported_by" class="form-select">
                 <option value="">—</option>
-                {% for e in ticket.order_item.order.customer.orders.all %}{% endfor %}
+                {% for assignment in ticket.assignments.all %}
+                  <option value="{{ assignment.employee.pk }}" {% if assignment.assignment_status == 'current' %}selected{% endif %}>
+                    {{ assignment.employee.full_name }}
+                  </option>
+                {% endfor %}
               </select>
             </div>
             <div class="col-6">
