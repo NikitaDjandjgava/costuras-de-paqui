@@ -6,8 +6,8 @@
   main { display: flex; align-items: center; justify-content: center; min-height: calc(100vh - 130px); padding: 2rem; }
   .auth-box { width: 100%; max-width: 440px; }
   .auth-header { text-align: center; margin-bottom: 2rem; }
-  .auth-header h1 { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 0.5rem; }
-  .auth-header p { color: var(--muted); font-size: 0.9rem; }
+  .auth-header h1 { font-size: clamp(1.35rem, 2.5vw, 1.75rem); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 0.5rem; color: var(--p-ink); }
+  .auth-header p { color: var(--p-muted); font-size: 0.9rem; }
   .error-box {
     background: #fdf2f2;
     border: 1px solid #f5c6cb;
@@ -18,11 +18,11 @@
     margin-bottom: 1.5rem;
     font-size: 0.875rem;
   }
-  .auth-footer { text-align: center; margin-top: 1.5rem; color: var(--muted); font-size: 0.875rem; }
-  .auth-footer a { color: var(--gold); text-decoration: none; font-weight: 500; }
+  .auth-footer { text-align: center; margin-top: 1.5rem; color: var(--p-muted); font-size: 0.875rem; }
+  .auth-footer a { color: var(--p-accent); text-decoration: none; font-weight: 600; }
   .btn-full { width: 100%; justify-content: center; padding: 0.85rem; font-size: 0.95rem; }
-  .divider-text { text-align: center; color: var(--muted); font-size: 0.8rem; margin: 1.25rem 0; position: relative; }
-  .divider-text::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: var(--border); z-index: 0; }
+  .divider-text { text-align: center; color: var(--p-muted); font-size: 0.8rem; margin: 1.25rem 0; position: relative; }
+  .divider-text::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: var(--p-border); z-index: 0; }
   .divider-text span { background: #fff; padding: 0 0.75rem; position: relative; z-index: 1; }
 </style>
 {% endblock %}
@@ -32,7 +32,7 @@
   <div class="card">
     <div class="auth-header">
       <h1>Welcome back</h1>
-      <p>Sign in to track your orders and book new garments</p>
+      <p>Access your orders at Costuras de Paqui</p>
     </div>
 
     {% if error %}
@@ -58,7 +58,7 @@
   </div>
 
   <div class="auth-footer">
-    Staff member? <a href="{% url 'login' %}">Staff login</a>
+    Staff member? <a href="{% url 'emp_login' %}">Team sign in</a>
   </div>
 </div>
 {% endblock %}

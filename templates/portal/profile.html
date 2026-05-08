@@ -4,9 +4,16 @@
 {% block extra_css %}
 <style>
   .page-header { margin-bottom: 2rem; }
-  .page-header h1 { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 0.25rem; }
-  .page-header p { color: var(--muted); }
-  .readonly-field { padding: 0.7rem 1rem; background: #f5f5f5; border: 1.5px solid var(--border); border-radius: 2px; font-size: 0.9rem; color: var(--muted); }
+  .page-header h1 {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--p-ink);
+    margin-bottom: 0.35rem;
+  }
+  .page-header p { color: var(--p-muted); }
+  .readonly-field { padding: 0.7rem 1rem; background: #f5f5f5; border: 1.5px solid var(--border); border-radius: 16px; font-size: 0.9rem; color: var(--muted); }
   .btn-full { width: 100%; justify-content: center; padding: 0.85rem; }
 </style>
 {% endblock %}
